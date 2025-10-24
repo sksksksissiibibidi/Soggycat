@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soggy Cat</title>
+  <style>
+    body {
+      background: radial-gradient(circle, #6b543f, #2f1e0e);
+      color: white;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    img {
+      border-radius: 15px;
+      max-width: 90%;
+      height: auto;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease-out;
+      cursor: pointer;
+    }
+
+    h1 {
+      margin-top: 1rem;
+    }
+
+    /* Gentle idle wobble */
+    @keyframes wobble {
+      0%, 100% { transform: rotate(1deg) translateY(2px); }
+      25% { transform: rotate(-2deg) translateY(-4px); }
+      50% { transform: rotate(1deg) translateY(3px); }
+      75% { transform: rotate(-1deg) translateY(-2px); }
+    }
+
+    #soggycat.wobble {
+      animation: wobble 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <img id="soggycat" src="soggykitty.jpg" alt="Soggy Cat" />
+  <h1>Soggy Cat</h1>
+
+  <!-- Background music, muted for autoplay -->
+  <audio id="bgmusic" src="music.mp3" loop muted autoplay></audio>
+
+  <script>
+    const img = document.getElementById("soggycat");
+    const music = document.getElementById("bgmusic");
+
+    // Click sound
+    const clickSound = new Audio("click.mp3"); // replace with your click sound
+
+    // Mouse movement effect
+    document.addEventListener("mousemove", (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 40;
+      const y = (e.clientY / window.innerHeight - 0.5) * 40;
+      img.style.transform = `rotateX(${y}deg) rotateY(${x}deg) scale(1.05)`;
+      img.classList.remove("wobble");
+    });
+
+    document.addEventListener("mouseleave", () => {
+      img.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      img.classList.add("wobble");
+    });
+
+    // Start idle wobble
+    img.classList.add("wobble");
+
+    // First click anywhere unmute and play background music
+    const startMusic = () => {
+      music.muted = false; // unmute
+      music.play().catch(() => {});
+      // Remove this listener so it only triggers once
+      window.removeEventListener("click", startMusic);
+    };
+    window.addEventListener("click", startMusic);
+
+    // Play click sound when clicking the cat
+    img.addEventListener("click", () => {
+      clickSound.currentTime = 0;
+      clickSound.play();
+    });
+  </script>
+</body>
+</html>
